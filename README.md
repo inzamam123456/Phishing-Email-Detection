@@ -1,310 +1,172 @@
-# Task 3: Phishing Email Detection Model
+# 🛡️ Phishing Email Detection System
 
-Educational Phishing Email Detection System built using Python, `scikit-learn`, `pandas`, `numpy`, `matplotlib`, `seaborn`, `joblib`, and `streamlit`.
+An educational machine-learning system that analyzes email text and identifies whether an email is likely to be **Phishing** or **Safe**.
 
-> [!NOTE]
-> This system is designed as an educational phishing detection machine learning pipeline. It is not a replacement for enterprise email security software.
+The project combines **TF-IDF text features** with **URL/security heuristic features** and uses **Logistic Regression** for classification. A **Streamlit web interface** allows users to paste an email and receive a prediction, confidence score, and detected phishing indicators.
 
----
-
-## 1. Project Overview
-
-This project builds a **machine learning pipeline** that classifies emails as **Phishing** or **Safe** using a combination of:
-
-1. **Text features** — TF-IDF vectorization (unigrams + bigrams, up to 5,000 features)
-2. **URL / security heuristic features** — URL count, IP-address URLs, suspicious keywords, HTTP/HTTPS info, URL length, `@` symbol detection, and suspicious/urgent keyword counts
-
-The model is a **Logistic Regression** baseline classifier trained on the `Phishing_Email.csv` dataset.
+> ⚠️ **Educational project:** This system is intended for learning and demonstration purposes. It is not a replacement for enterprise-grade email security software.
 
 ---
 
-## 2. Dataset Information
+## 🚀 Features
 
-| Property | Value |
-|---|---|
-| **Source** | `data/raw/Phishing_Email.csv` |
-| **Rows** | 18,650 |
-| **Columns** | `Unnamed: 0` (index), `Email Text`, `Email Type` |
-| **Missing Email Text** | 16 rows |
-| **Labels** | `Safe Email` (11,322), `Phishing Email` (7,328) |
-| **Cleaned rows** | 17,537 (after removing missing text & duplicates) |
-
-### Cleaning Steps
-1. Removed the unnecessary `Unnamed: 0` index column
-2. Dropped 16 rows with missing email text
-3. Removed 1,097 duplicate email entries
-4. Mapped labels: `Safe Email` → `0`, `Phishing Email` → `1`
+- 📧 Analyze email subject and body
+- 🤖 Machine-learning based phishing classification
+- 📝 TF-IDF text feature extraction
+- 🔗 URL and security heuristic analysis
+- 🔍 Detection of suspicious URLs and keywords
+- 📊 Phishing probability and confidence score
+- ⚠️ Detailed phishing indicators
+- 🌐 Interactive Streamlit web interface
+- 💾 Serialized trained model and preprocessing artifacts
+- 🧪 Sample emails for testing
 
 ---
 
-## 3. Architecture
+## 🧠 Machine Learning Pipeline
 
-```
-Task 3 email/
-├── app.py                        # Streamlit UI
-├── requirements.txt              # Dependencies
-├── README.md                     # This file
-├── data/
-│   ├── raw/
-│   │   └── Phishing_Email.csv    # Original dataset (18,650 rows)
-│   └── processed/                # (reserved for cleaned data)
-├── models/                       # Serialized model artifacts
-│   ├── classifier.joblib         # Trained Logistic Regression
-│   ├── tfidf_vectorizer.joblib   # Fitted TF-IDF vectorizer
-│   ├── scaler.joblib             # Fitted StandardScaler for URL features
-│   ├── metrics.json              # Evaluation metrics
-│   └── confusion_matrix.png      # Confusion matrix image
-├── samples/
-│   └── test_emails.json          # Sample emails for testing (NOT used in training)
-└── src/
-    ├── __init__.py
-    ├── data_loader.py            # Data loading, cleaning, splitting
-    ├── feature_engineering.py    # URL/security feature extraction
-    ├── train.py                  # Training pipeline
-    └── predictor.py              # Inference API
-```
+The system uses two types of features:
 
-### Pipeline Flow
+### 1. Text Features
 
-```
-Phishing_Email.csv
-       │
-       ▼
-┌──────────────────┐
-│  data_loader.py  │  Load, clean, split (80/20 stratified, random_state=42)
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────────────┐
-│  feature_engineering.py  │  URL/security features (7 features)
-└────────┬─────────────────┘
-         │
-         ▼
-┌──────────────────────────┐
-│  TfidfVectorizer         │  Text features (up to 5,000)
-└────────┬─────────────────┘
-         │
-         ▼
-┌──────────────────────────┐
-│  Combine features        │  hstack([tfidf, url_features])
-└────────┬─────────────────┘
-         │
-         ▼
-┌──────────────────────────┐
-│  LogisticRegression      │  Baseline classifier
-└────────┬─────────────────┘
-         │
-         ▼
-┌──────────────────────────┐
-│  Evaluate on test set    │  Accuracy, Precision, Recall, F1, ROC-AUC, CM
-└──────────────────────────┘
-```
+Email text is converted into numerical features using:
 
----
+- `TfidfVectorizer`
+- Unigrams + bigrams
+- Maximum 5,000 features
+- Sublinear TF
+- English stop-word removal
 
-## 4. Installation
+### 2. URL / Security Features
 
-### Prerequisites
-- Python 3.9+
-- pip
-
-### Setup
-
-```bash
-# 1. Clone the repository (or navigate to the project directory)
-cd "Task 3 email"
-
-# 2. (Recommended) Create a virtual environment
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On macOS/Linux:
-# source venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-```
-
----
-
-## 5. Training
-
-### Quick Start
-
-```bash
-# Train the model (uses data/raw/Phishing_Email.csv by default)
-python -m src.train
-```
-
-### Custom Dataset Path
-
-```bash
-python -m src.train path/to/your/dataset.csv
-```
-
-### What Happens During Training
-
-1. **Loads** `data/raw/Phishing_Email.csv`
-2. **Cleans** the data (removes index column, missing text, duplicates)
-3. **Splits** into 80% train / 20% test (stratified, `random_state=42`)
-4. **Extracts** TF-IDF text features (fit on training set only)
-5. **Extracts** URL/security features (7 features, scaled with StandardScaler)
-6. **Combines** text + URL features
-7. **Trains** a Logistic Regression classifier
-8. **Evaluates** on the held-out test set
-9. **Saves** all artifacts to `models/`
-
-### Outputs
-
-| File | Description |
-|---|---|
-| `models/classifier.joblib` | Trained Logistic Regression model |
-| `models/tfidf_vectorizer.joblib` | Fitted TF-IDF vectorizer |
-| `models/scaler.joblib` | Fitted StandardScaler for URL features |
-| `models/metrics.json` | All evaluation metrics |
-| `models/confusion_matrix.png` | Confusion matrix visualization |
-
----
-
-## 6. Running the Prediction Interface
-
-### Option A: Streamlit Web UI (Recommended)
-
-```bash
-streamlit run app.py
-```
-
-Then open your browser at `http://localhost:8501`.
-
-### Option B: Python API
-
-```python
-from src.predictor import predict_email
-
-result = predict_email(
-    subject="URGENT: Verify your account",
-    body="Your account is locked. Update at http://192.168.1.100/login"
-)
-
-print(result)
-# {
-#   "prediction": "Phishing",
-#   "confidence": 0.9854,
-#   "phishing_probability": 0.9854,
-#   "safe_probability": 0.0146,
-#   "indicators": {
-#     "url_count": 1,
-#     "has_ip_url": 1,
-#     "suspicious_url_keyword_count": 2,
-#     "non_https_count": 1,
-#     "max_url_length": 34,
-#     "has_at_symbol": 0,
-#     "suspicious_keyword_count": 3,
-#     "detected_indicators": [
-#       "Email contains 1 URL(s)",
-#       "URL uses a raw IP address: http://192.168.1.100/login",
-#       "Suspicious/urgent keywords detected: account, login, verify"
-#     ]
-#   }
-# }
-```
-
----
-
-## 7. Sample Emails
-
-Sample emails for testing are in `samples/test_emails.json`. These are **NOT** used during training.
-
-| # | Description | Expected |
-|---|---|---|
-| 1 | Urgent credential update phishing attempt | Phishing |
-| 2 | Legitimate workplace meeting invitation | Safe |
-| 3 | Phishing with suspicious URL keywords | Phishing |
-| 4 | Legitimate newsletter email | Safe |
-| 5 | Phishing with @ symbol URL redirection | Phishing |
-| 6 | Legitimate personal email from a friend | Safe |
-
----
-
-## 8. Evaluation Results
-
-> **Note:** These are the actual results from training the model on `data/raw/Phishing_Email.csv` with the current codebase.
-
-### Test Set Performance (20% held-out, 3,508 samples)
-
-| Metric | Value |
-|---|---|
-| **Accuracy** | 0.9823 |
-| **Precision** | 0.9815 |
-| **Recall** | 0.9710 |
-| **F1-Score** | 0.9762 |
-| **ROC-AUC** | 0.9978 |
-
-### Confusion Matrix
-
-```
-                    Predicted
-                 Safe    Phishing
-Actual Safe      2172        24
-Actual Phishing    38      1274
-```
-
-- **True Negatives (Safe correctly classified):** 2,172
-- **False Positives (Safe misclassified as Phishing):** 24
-- **False Negatives (Phishing misclassified as Safe):** 38
-- **True Positives (Phishing correctly classified):** 1,274
-
-### Dataset Split
-
-| Split | Safe | Phishing | Total |
-|---|---|---|---|
-| Train (80%) | 8,783 | 5,246 | 14,029 |
-| Test (20%) | 2,196 | 1,312 | 3,508 |
-| **Total** | **10,979** | **6,558** | **17,537** |
-
----
-
-## 9. Feature Engineering Details
-
-### Text Features (TF-IDF)
-- **Vectorizer:** `TfidfVectorizer`
-- **N-gram range:** (1, 2) — unigrams + bigrams
-- **Max features:** 5,000
-- **Sublinear TF:** Yes (`1 + log(tf)`)
-- **Stop words:** English
-
-### URL / Security Features (7 features)
+The system extracts seven additional features:
 
 | Feature | Description |
 |---|---|
-| `url_count` | Total number of URLs in the email |
-| `has_ip_url` | Whether any URL uses a raw IP address as host |
-| `suspicious_url_keyword_count` | Count of phishing keywords inside URLs |
-| `non_https_count` | Number of unencrypted (`http://`) links |
+| `url_count` | Number of URLs detected in the email |
+| `has_ip_url` | Whether a URL contains a raw IP address |
+| `suspicious_url_keyword_count` | Number of suspicious keywords found inside URLs |
+| `non_https_count` | Number of unencrypted HTTP URLs |
 | `max_url_length` | Length of the longest URL |
-| `has_at_symbol` | Whether any URL contains `@` (redirection trick) |
-| `suspicious_keyword_count` | Count of suspicious/urgent words in the email text |
+| `has_at_symbol` | Whether a URL contains an `@` symbol |
+| `suspicious_keyword_count` | Number of suspicious/urgent keywords in the email |
+
+These features are combined with the TF-IDF representation before classification.
+
+### Pipeline
+
+```text
+                 Email Subject + Body
+                         │
+                         ▼
+                 Text Preprocessing
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        TF-IDF Features       URL/Security Features
+        (up to 5,000)               (7)
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+                 Feature Combination
+                         │
+                         ▼
+                Logistic Regression
+                         │
+                         ▼
+                 ┌───────┴───────┐
+                 ▼               ▼
+              Phishing          Safe
+                 │
+                 ▼
+        Probability + Indicators
+```
 
 ---
 
-## 10. Project Structure
+## 📊 Dataset
 
+The project uses the **Phishing_Email.csv** dataset.
+
+### Dataset characteristics
+
+| Property | Value |
+|---|---:|
+| Original rows | 18,650 |
+| Columns | 3 |
+| Missing email text | 16 |
+| Safe emails | 11,322 |
+| Phishing emails | 7,328 |
+| Cleaned rows | 17,537 |
+
+### Dataset columns
+
+```text
+Unnamed: 0
+Email Text
+Email Type
 ```
-Task 3 email/
-├── app.py                        # Streamlit UI
-├── requirements.txt              # Dependencies
-├── README.md                     # This file
+
+### Data cleaning
+
+The training pipeline:
+
+1. Removes the unnecessary `Unnamed: 0` column.
+2. Removes rows with missing email text.
+3. Removes duplicate email entries.
+4. Converts labels:
+   - `Safe Email` → `0`
+   - `Phishing Email` → `1`
+5. Performs an 80/20 stratified train/test split.
+6. Uses `random_state=42` for reproducibility.
+
+### Dataset availability
+
+The original dataset is **intentionally excluded from this GitHub repository** because of its size and distribution considerations.
+
+After cloning the repository, place the dataset at:
+
+```text
+data/raw/Phishing_Email.csv
+```
+
+The directory structure should look like:
+
+```text
+data/
+└── raw/
+    └── Phishing_Email.csv
+```
+
+The dataset is required only if you want to retrain the model. The repository already contains the trained model artifacts required to run the prediction interface.
+
+---
+
+## 🏗️ Project Structure
+
+```text
+Phishing-Email-Detection/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+│
 ├── data/
-│   └── raw/
-│       └── Phishing_Email.csv    # Original dataset
-├── models/                       # Serialized model artifacts
+│   ├── raw/
+│   │   └── Phishing_Email.csv      # Local dataset, not committed
+│   │
+│   └── processed/
+│
+├── models/
 │   ├── classifier.joblib
 │   ├── tfidf_vectorizer.joblib
 │   ├── scaler.joblib
 │   ├── metrics.json
 │   └── confusion_matrix.png
+│
 ├── samples/
-│   └── test_emails.json          # Sample emails for testing
+│   └── test_emails.json
+│
 └── src/
     ├── __init__.py
     ├── data_loader.py
@@ -313,30 +175,329 @@ Task 3 email/
     └── predictor.py
 ```
 
+### Main files
+
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit web application |
+| `src/data_loader.py` | Dataset loading and cleaning |
+| `src/feature_engineering.py` | URL/security feature extraction |
+| `src/train.py` | Model training and evaluation |
+| `src/predictor.py` | Email prediction/inference |
+| `models/classifier.joblib` | Trained Logistic Regression model |
+| `models/tfidf_vectorizer.joblib` | Fitted TF-IDF vectorizer |
+| `models/scaler.joblib` | Feature scaler |
+| `models/metrics.json` | Evaluation metrics |
+| `models/confusion_matrix.png` | Confusion matrix visualization |
+| `samples/test_emails.json` | Demonstration emails |
+
 ---
 
-## 11. Troubleshooting
+## ⚙️ Installation
 
-### `ModuleNotFoundError: No module named 'streamlit'`
+### Requirements
+
+- Python 3.9+
+- pip
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/inzamam123456/Phishing-Email-Detection.git
+cd Phishing-Email-Detection
+```
+
+### 2. Create a virtual environment
+
+#### Windows
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+```
+
+#### macOS / Linux
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Model artifacts not found
+---
+
+## 🌐 Running the Web Application
+
+The easiest way to use the project is through the Streamlit interface.
+
+Run:
+
+```bash
+streamlit run app.py
+```
+
+Then open:
+
+```text
+http://localhost:8501
+```
+
+The interface allows you to:
+
+1. Enter an email subject.
+2. Paste the email body.
+3. Click **Analyze Email**.
+4. View the classification result.
+5. View phishing probability.
+6. View detected security indicators.
+
+---
+
+## 🧪 Testing the Application
+
+Sample emails are provided in:
+
+```text
+samples/test_emails.json
+```
+
+The sample set contains both phishing and legitimate emails.
+
+| # | Description | Expected |
+|---:|---|---|
+| 1 | Urgent credential update attempt | Phishing |
+| 2 | Legitimate workplace meeting | Safe |
+| 3 | Suspicious URL phishing email | Phishing |
+| 4 | Legitimate newsletter | Safe |
+| 5 | Suspicious `@` URL redirection | Phishing |
+| 6 | Legitimate personal email | Safe |
+
+These samples are for demonstration/testing and are **not used for model training**.
+
+---
+
+## 📈 Model Evaluation
+
+The Logistic Regression model was evaluated using a held-out 20% test set.
+
+### Results
+
+| Metric | Score |
+|---|---:|
+| Accuracy | **98.23%** |
+| Precision | **98.15%** |
+| Recall | **97.10%** |
+| F1-Score | **97.62%** |
+| ROC-AUC | **99.78%** |
+
+### Confusion Matrix
+
+```text
+                    Predicted
+                 Safe    Phishing
+Actual Safe      2172        24
+Actual Phishing    38      1274
+```
+
+### Interpretation
+
+- **True Negatives:** 2,172
+- **False Positives:** 24
+- **False Negatives:** 38
+- **True Positives:** 1,274
+
+The model correctly classified the large majority of emails in the held-out test set while maintaining a high ROC-AUC score.
+
+> These results are dataset-specific and should not be interpreted as guaranteed real-world phishing detection performance.
+
+---
+
+## 🔬 Training the Model
+
+If the dataset has been placed at:
+
+```text
+data/raw/Phishing_Email.csv
+```
+
+the model can be retrained with:
 
 ```bash
 python -m src.train
 ```
 
-### Port 8501 already in use
+### Training process
 
-```bash
-streamlit run app.py --server.port 8502
+```text
+1. Load dataset
+       ↓
+2. Clean email data
+       ↓
+3. Remove duplicates/missing text
+       ↓
+4. Stratified 80/20 train-test split
+       ↓
+5. Fit TF-IDF on training data
+       ↓
+6. Extract URL/security features
+       ↓
+7. Scale numerical features
+       ↓
+8. Combine feature matrices
+       ↓
+9. Train Logistic Regression
+       ↓
+10. Evaluate on test data
+       ↓
+11. Save model artifacts
+```
+
+### Generated artifacts
+
+Training produces:
+
+```text
+models/
+├── classifier.joblib
+├── tfidf_vectorizer.joblib
+├── scaler.joblib
+├── metrics.json
+└── confusion_matrix.png
 ```
 
 ---
 
-## 12. License
+## 🐍 Python API
 
-Educational purposes only. Not for production use.
+The prediction functionality can also be used directly from Python.
+
+```python
+from src.predictor import predict_email
+
+result = predict_email(
+    subject="URGENT: Verify your account",
+    body="""
+    Your account has been temporarily locked.
+    Please verify your information immediately at
+    http://192.168.1.100/login
+    """
+)
+
+print(result)
+```
+
+The prediction result contains information such as:
+
+```text
+Prediction
+Confidence
+Phishing probability
+Safe probability
+Detected indicators
+URL/security feature values
+```
+
+---
+
+## 🔍 Example Detection Indicators
+
+The system can identify indicators such as:
+
+```text
+Email contains 1 URL(s)
+
+URL uses a raw IP address
+
+URL is not encrypted (HTTP)
+
+Suspicious URL keywords detected
+
+Suspicious/urgent keywords detected
+```
+
+These indicators provide additional context alongside the machine-learning prediction.
+
+---
+
+## 🛡️ Security Considerations
+
+This project is designed as an educational demonstration.
+
+The system should **not** be used as the sole security mechanism for real email accounts because:
+
+- Phishing techniques continuously evolve.
+- Legitimate emails can contain suspicious-looking characteristics.
+- Attackers can deliberately evade heuristic features.
+- Model performance depends on the training dataset.
+- The reported metrics are based on a specific dataset and test split.
+
+For real-world deployment, additional security layers, reputation services, sandboxing, authentication analysis, attachment scanning, and continuously updated threat intelligence would be required.
+
+---
+
+## 🧰 Technologies Used
+
+- **Python**
+- **scikit-learn**
+- **pandas**
+- **NumPy**
+- **Matplotlib**
+- **Seaborn**
+- **Joblib**
+- **Streamlit**
+
+### Machine Learning
+
+- TF-IDF
+- Logistic Regression
+- StandardScaler
+- Stratified train/test split
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+- ROC-AUC
+- Confusion Matrix
+
+---
+
+## 📌 Project Status
+
+**Status: Completed**
+
+Implemented components:
+
+- [x] Dataset loading and cleaning
+- [x] Feature engineering
+- [x] TF-IDF text representation
+- [x] URL/security feature extraction
+- [x] Logistic Regression classifier
+- [x] Model evaluation
+- [x] Model serialization
+- [x] Prediction API
+- [x] Streamlit web interface
+- [x] Sample email testing
+- [x] Documentation
+- [x] Git/GitHub repository
+
+---
+
+## 📄 License
+
+This project is provided for **educational and internship purposes**.
+
+The project should not be considered production-grade enterprise email security software.
+
+---
+
+## 👤 Author
+
+**Syed Inzamam**
+
+GitHub:  
+https://github.com/inzamam123456
