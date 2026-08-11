@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "description": "Urgent credential update phishing attempt",
+    "subject": "URGENT: Your Account Credentials Require Immediate Verification",
+    "body": "Dear customer, We detected unusual activity on your banking account. Please click http://192.168.1.100/login-update/verify.php to re-verify your password immediately or your account will be suspended within 24 hours.",
+    "expected_category": "Phishing"
+  },
+  {
+    "id": 2,
+    "description": "Legitimate workplace meeting invitation",
+    "subject": "Weekly Team Sync & Sprint Planning - Tuesday 10 AM",
+    "body": "Hi team, Just a quick reminder about our weekly sync scheduled for tomorrow at 10 AM. We will review project milestones and sprint progress. See you there!",
+    "expected_category": "Safe"
+  },
+  {
+    "id": 3,
+    "description": "Phishing email with suspicious URL keywords and unencrypted link",
+    "subject": "Security Notice: Suspicious Login Detected",
+    "body": "Your payment method requires update. Go to http://secure-banking-update-account.com/signin to confirm your billing details now.",
+    "expected_category": "Phishing"
+  },
+  {
+    "id": 4,
+    "description": "Legitimate newsletter email",
+    "subject": "Tech Monthly Newsletter - August Edition",
+    "body": "Welcome to our monthly tech roundup! In this issue, we discuss machine learning deployment best practices and modern Web API designs. Read full articles on our official website https://example.com/blog.",
+    "expected_category": "Safe"
+  },
+  {
+    "id": 5,
+    "description": "Phishing email with @ symbol URL redirection trick",
+    "subject": "Your package is waiting - confirm delivery",
+    "body": "Dear customer, Your package is being held at the distribution center. Please confirm your delivery preferences at http://track-package-delivery.com/confirm@phishing-evil.net to avoid return to sender. Act now!",
+    "expected_category": "Phishing"
+  },
+  {
+    "id": 6,
+    "description": "Legitimate personal email from a friend",
+    "subject": "Catching up - lunch next week?",
+    "body": "Hey! It's been a while. Would you be free for lunch next Tuesday? Let me know what time works for you. Looking forward to catching up!",
+    "expected_category": "Safe"
+  }
+]

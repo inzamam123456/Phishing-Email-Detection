@@ -1,0 +1,21 @@
+# Dataset files - keep local
+data/raw/*.csv
+data/raw/*.npy
+data/raw/*.parquet
+data/raw/*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.vscode/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
